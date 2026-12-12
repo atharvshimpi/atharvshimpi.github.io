@@ -12,10 +12,9 @@ export interface ExperienceEntry {
   company: string
   role: string
   dateRange: string
-  location: string
   tag: string // e.g. "Full-time · Bengaluru", "Internship · Remote", "Volunteer · Karnataka"
   heading: string
-  bullets: string[] // bullet text, may contain <strong> as plain markup string
+  bullets: string[] // bullet text, may contain **bold** markers
   techTags: { label: string; outline?: boolean }[]
   certificateUrl?: string
 }
@@ -55,6 +54,7 @@ export interface RecognitionEntry {
 }
 
 export interface AwardEntry {
+  id: string
   emoji: string
   label: string
   description: string
@@ -81,6 +81,7 @@ export interface ContactLink {
   label: string
   href: string
   icon: 'email' | 'github' | 'linkedin' | 'leetcode'
+  external: boolean
 }
 
 // ── TYPING GAME EASTER EGG ─────────────────────────────────────

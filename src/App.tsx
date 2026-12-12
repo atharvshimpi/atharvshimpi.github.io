@@ -20,10 +20,6 @@ export default function App() {
   const [typingGameOpen, setTypingGameOpen] = useState(false)
   const [slicerOpen, setSlicerOpen] = useState(false)
 
-  function navigate(page: PageId) {
-    goTo(page)
-  }
-
   function navigateFromDrawer(page: PageId) {
     goTo(page)
     setDrawerOpen(false)
@@ -31,20 +27,25 @@ export default function App() {
 
   return (
     <>
-      <CodeBackground />
+      <CodeBackground paused={slicerOpen} />
       {/* LaserPointer only active when slicer game is NOT open */}
       {!slicerOpen && <LaserPointer />}
 
       <Nav
         currentPage={currentPage}
-        onNavigate={navigate}
+        onNavigate={goTo}
         drawerOpen={drawerOpen}
         onToggleDrawer={() => setDrawerOpen((open) => !open)}
         onOpenTypingGame={() => setTypingGameOpen(true)}
         onOpenSlicerGame={() => setSlicerOpen(true)}
       />
 
-      <MobileDrawer isOpen={drawerOpen} onNavigate={navigateFromDrawer} />
+      <MobileDrawer
+        isOpen={drawerOpen}
+        currentPage={currentPage}
+        onNavigate={navigateFromDrawer}
+        onClose={() => setDrawerOpen(false)}
+      />
 
       <TypingGameModal
         isOpen={typingGameOpen}
@@ -56,12 +57,14 @@ export default function App() {
         onClose={() => setSlicerOpen(false)}
       />
 
-      <Home onNavigate={navigate} isActive={currentPage === 'home'} />
-      <About isActive={currentPage === 'about'} />
-      <Experience isActive={currentPage === 'experience'} />
-      <Projects isActive={currentPage === 'projects'} />
-      <Skills isActive={currentPage === 'skills'} />
-      <Contact isActive={currentPage === 'contact'} />
+      <main>
+        <Home onNavigate={goTo} isActive={currentPage === 'home'} />
+        <About isActive={currentPage === 'about'} />
+        <Experience isActive={currentPage === 'experience'} />
+        <Projects isActive={currentPage === 'projects'} />
+        <Skills isActive={currentPage === 'skills'} />
+        <Contact isActive={currentPage === 'contact'} />
+      </main>
     </>
   )
 }

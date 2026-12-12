@@ -3,39 +3,22 @@ import { awards } from '../../data/awards'
 export default function AwardsTab() {
   return (
     <div id="pt-awards" className="tp on">
-      <div className="awards-grid" style={{ paddingTop: '.8rem' }}>
-        {awards.map((award, i) => (
-          <div className="award-card" key={i}>
-            <div className="award-n" style={{ fontSize: '1.6rem' }}>
+      <div className="awards-grid awards-grid-spaced">
+        {awards.map((award) => (
+          <div className="award-card" key={award.id}>
+            <div className="award-n award-emoji" aria-hidden="true">
               {award.emoji}
             </div>
             <div className="award-l">{award.label}</div>
-            <div className="award-sub" style={{ marginTop: '.5rem' }}>
-              {award.description}
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginTop: '.8rem',
-              }}
-            >
+            <div className="award-sub award-desc">{award.description}</div>
+            <div className="award-meta">
               <span className="award-org">{award.org}</span>
               {award.certificateUrl && (
                 <a
                   href={award.certificateUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    fontSize: '.6rem',
-                    letterSpacing: '.1em',
-                    textTransform: 'uppercase',
-                    color: 'var(--teal)',
-                    borderBottom: '1px solid rgba(91,191,191,.3)',
-                    paddingBottom: '.15rem',
-                    textDecoration: 'none',
-                  }}
+                  rel="noopener noreferrer"
+                  className="award-cert-link"
                 >
                   Certificate ↗
                 </a>

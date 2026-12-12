@@ -4,14 +4,18 @@ interface AboutProps {
 
 const STATS = [
   { n: '2+', l: 'Years of Work Experience' },
-  { n: '4×', l: 'Award Winner at Aurigo' },
+  { n: '5×', l: 'Award Winner at Aurigo' },
   { n: '75%', l: 'Webpack bundle reduction' },
   { n: '18,780', l: 'JEE Advanced AIR' },
 ]
 
 export default function About({ isActive }: AboutProps) {
   return (
-    <div id="page-about" className={`page${isActive ? ' active' : ''}`}>
+    <div
+      id="page-about"
+      className={`page${isActive ? ' active' : ''}`}
+      aria-hidden={!isActive}
+    >
       <div className="shell">
         <p className="pg-label fade-1">About</p>
         <h2 className="pg-title fade-2">

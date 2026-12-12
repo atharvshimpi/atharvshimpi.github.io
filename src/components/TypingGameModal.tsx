@@ -6,8 +6,12 @@ interface TypingGameModalProps {
   onClose: () => void
 }
 
-function pickRandomMessage(): string {
-  return commitMessages[Math.floor(Math.random() * commitMessages.length)]
+function pickRandomMessage(exclude?: string): string {
+  const pool =
+    exclude && commitMessages.length > 1
+      ? commitMessages.filter((msg) => msg !== exclude)
+      : commitMessages
+  return pool[Math.floor(Math.random() * pool.length)]
 }
 
 function verdictFor(wpm: number, acc: number): string {
@@ -30,34 +34,63 @@ export default function TypingGameModal({ isOpen, onClose }: TypingGameModalProp
 
   const startTimeRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const targetRef = useRef(target)
+  targetRef.current = target
 
-  const resetGame = useCallback(() => {
-    setTarget(pickRandomMessage())
+  const resetGame = useCallback((shouldFocus = true) => {
+    setTarget(pickRandomMessage(targetRef.current))
     setTyped('')
     setFinished(false)
     setWpm(0)
     setAccuracy(100)
     setVerdict('')
     startTimeRef.current = null
+    if (shouldFocus) {
+      requestAnimationFrame(() => inputRef.current?.focus())
+    }
   }, [])
 
-  // Reset and focus whenever the modal opens
+  // Reset, focus, and restore focus on close
   useEffect(() => {
     if (isOpen) {
-      resetGame()
-      const t = setTimeout(() => inputRef.current?.focus(), 350)
-      return () => clearTimeout(t)
+      previousFocusRef.current = document.activeElement as HTMLElement | null
+      resetGame(false)
+      const t = window.setTimeout(() => inputRef.current?.focus(), 350)
+      return () => window.clearTimeout(t)
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus()
+      previousFocusRef.current = null
     }
   }, [isOpen, resetGame])
 
   // Close on Escape
   useEffect(() => {
+    if (!isOpen) return
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && isOpen) onClose()
+      if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
+
+  function computeMetrics(value: string, totalLen: number) {
+    const elapsedMin = (Date.now() - (startTimeRef.current ?? Date.now())) / 60000
+    const words = Math.max(1, value.length / 5)
+    const computedWpm =
+      value.length === 0
+        ? 0
+        : Math.min(220, Math.max(1, Math.round(words / Math.max(elapsedMin, 0.01))))
+
+    let correct = 0
+    for (let i = 0; i < totalLen; i++) {
+      if (value[i] === target[i]) correct++
+    }
+    const computedAcc =
+      totalLen === 0 ? 100 : Math.round((correct / totalLen) * 100)
+
+    return { computedWpm, computedAcc }
+  }
 
   function finish(finalTyped: string) {
     setFinished(true)
@@ -81,9 +114,18 @@ export default function TypingGameModal({ isOpen, onClose }: TypingGameModalProp
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (finished) return
     const value = e.target.value
-    if (startTimeRef.current === null) startTimeRef.current = Date.now()
+    if (startTimeRef.current === null && value.length > 0) {
+      startTimeRef.current = Date.now()
+    }
     setTyped(value)
-    if (value.length >= target.length) finish(value)
+
+    if (value.length >= target.length && target.length > 0) {
+      finish(value)
+    } else {
+      const { computedWpm, computedAcc } = computeMetrics(value, value.length)
+      setWpm(computedWpm)
+      setAccuracy(computedAcc)
+    }
   }
 
   function renderSnippet() {
@@ -116,16 +158,27 @@ export default function TypingGameModal({ isOpen, onClose }: TypingGameModalProp
     <div
       className={`egg-overlay${isOpen ? ' open' : ''}`}
       id="egg-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="egg-title"
+      aria-hidden={!isOpen}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
       <div className="egg-modal">
-        <button className="egg-close" onClick={onClose} aria-label="Close">
+        <button
+          type="button"
+          className="egg-close"
+          onClick={onClose}
+          aria-label="Close"
+        >
           ✕
         </button>
         <div className="egg-eyebrow">Found me, huh?</div>
-        <h3 className="egg-title">How fast do you actually commit?</h3>
+        <h3 className="egg-title" id="egg-title">
+          How fast do you actually commit?
+        </h3>
         <div className="egg-snippet" id="egg-snippet">
           {renderSnippet()}
         </div>
@@ -134,12 +187,14 @@ export default function TypingGameModal({ isOpen, onClose }: TypingGameModalProp
           className="egg-input"
           id="egg-input"
           type="text"
+          aria-label="Type the commit message shown above"
           placeholder="Start typing to begin..."
           autoComplete="off"
           spellCheck={false}
-          maxLength={80}
+          maxLength={target.length || undefined}
           value={typed}
           disabled={finished}
+          onPaste={(e) => e.preventDefault()}
           onChange={handleInputChange}
         />
         <div className="egg-stats">
@@ -160,7 +215,11 @@ export default function TypingGameModal({ isOpen, onClose }: TypingGameModalProp
           <p className="egg-verdict" id="egg-verdict">
             {verdict}
           </p>
-          <button className="egg-retry" onClick={resetGame}>
+          <button
+            type="button"
+            className="egg-retry"
+            onClick={() => resetGame(true)}
+          >
             Try Again
           </button>
         </div>

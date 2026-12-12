@@ -4,14 +4,28 @@ interface ExperienceProps {
   isActive: boolean
 }
 
+function renderBoldText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>
+    }
+    return part
+  })
+}
+
 export default function Experience({ isActive }: ExperienceProps) {
   return (
-    <div id="page-experience" className={`page${isActive ? ' active' : ''}`}>
+    <div
+      id="page-experience"
+      className={`page${isActive ? ' active' : ''}`}
+      aria-hidden={!isActive}
+    >
       <div className="shell">
         <p className="pg-label fade-1">Career Timeline</p>
         <h2 className="pg-title fade-2">
           Where I've worked
-          <br />& <em>what I've built.</em>
+          <br />&amp; <em>what I've built.</em>
         </h2>
 
         {experience.map((entry) => (
@@ -26,7 +40,7 @@ export default function Experience({ isActive }: ExperienceProps) {
               <h3 className="xp-h">{entry.heading}</h3>
               <ul className="xp-list">
                 {entry.bullets.map((bullet, i) => (
-                  <li key={i} dangerouslySetInnerHTML={{ __html: bullet }} />
+                  <li key={i}>{renderBoldText(bullet)}</li>
                 ))}
               </ul>
               <div className="xp-tags">
@@ -40,20 +54,12 @@ export default function Experience({ isActive }: ExperienceProps) {
                 ))}
               </div>
               {entry.certificateUrl && (
-                <div style={{ marginTop: '.6rem' }}>
+                <div className="xp-cert-wrap">
                   <a
                     href={entry.certificateUrl}
                     target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      fontSize: '.65rem',
-                      letterSpacing: '.08em',
-                      textTransform: 'uppercase',
-                      color: 'var(--teal)',
-                      textDecoration: 'none',
-                      borderBottom: '1px solid rgba(91,191,191,.3)',
-                      paddingBottom: '.15rem',
-                    }}
+                    rel="noopener noreferrer"
+                    className="xp-cert-link"
                   >
                     Completion Link
                   </a>

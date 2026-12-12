@@ -3,7 +3,7 @@ import { recognition } from '../../data/awards'
 export default function RecognitionTab() {
   return (
     <div id="pt-recognition" className="tp on">
-      <div className="awards-grid" style={{ paddingTop: '.8rem' }}>
+      <div className="awards-grid awards-grid-spaced">
         {recognition.map((entry) => (
           <div className="award-card" key={entry.label}>
             <div className="award-n">{entry.value}</div>

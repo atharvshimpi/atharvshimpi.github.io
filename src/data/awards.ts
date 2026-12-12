@@ -25,6 +25,7 @@ export const recognition: RecognitionEntry[] = [
 
 export const awards: AwardEntry[] = [
   {
+    id: 'aurigo-spot-growth',
     emoji: '🏅',
     label: 'Spot Award',
     description:
@@ -33,6 +34,7 @@ export const awards: AwardEntry[] = [
     certificateUrl: 'https://drive.google.com/file/d/14Kln0n5FreFyxzjMxtRVT1sZj9h6LvvY/view?usp=sharing',
   },
   {
+    id: 'aurigo-spot-bug-analysis',
     emoji: '🏅',
     label: 'Spot Award',
     description:
@@ -41,6 +43,7 @@ export const awards: AwardEntry[] = [
     certificateUrl: 'https://drive.google.com/file/d/1efOSvRIEAMFpwXJO_7l_Q4GECGCP0aav/view?usp=sharing',
   },
   {
+    id: 'aurigo-bravo',
     emoji: '🥇',
     label: 'Bravo Award',
     description:
@@ -49,6 +52,7 @@ export const awards: AwardEntry[] = [
     certificateUrl: 'https://drive.google.com/file/d/11u0KxIubh9jrc9eHaGJ7-7Xe7_sLbYJc/view?usp=sharing',
   },
   {
+    id: 'aurigo-hackathon',
     emoji: '🏆',
     label: 'Hackathon Winner',
     description:
@@ -57,6 +61,7 @@ export const awards: AwardEntry[] = [
     certificateUrl: 'https://drive.google.com/file/d/1hyJnxxzgyg1juIEQJEDlQa70RBG2n6du/view?usp=sharing',
   },
   {
+    id: 'aurigo-team',
     emoji: '🤝',
     label: 'Team Award',
     description:

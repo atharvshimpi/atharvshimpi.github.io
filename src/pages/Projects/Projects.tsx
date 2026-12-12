@@ -19,15 +19,24 @@ export default function Projects({ isActive }: ProjectsProps) {
   const [activeTab, setActiveTab] = useState<ProjectsTabId>('pt-projects')
 
   return (
-    <div id="page-projects" className={`page${isActive ? ' active' : ''}`}>
+    <div
+      id="page-projects"
+      className={`page${isActive ? ' active' : ''}`}
+      aria-hidden={!isActive}
+    >
       <div className="shell">
         <p className="pg-label fade-1">Featured Work</p>
         <h2 className="pg-title fade-2">Projects &amp; Recognition.</h2>
 
-        <div className="tab-row">
+        <div className="tab-row" role="tablist" aria-label="Projects and recognition">
           {TABS.map((tab) => (
             <button
+              type="button"
               key={tab.id}
+              id={`tab-${tab.id}`}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              aria-controls={tab.id}
               className={`tbt${activeTab === tab.id ? ' on' : ''}`}
               onClick={() => setActiveTab(tab.id)}
             >
@@ -36,12 +45,11 @@ export default function Projects({ isActive }: ProjectsProps) {
           ))}
         </div>
 
-        {/* Each tab component keeps its own internal "tp" / "on" class
-            structure for styling parity with the original CSS, but we
-            only render the active one to keep things simple in React. */}
-        {activeTab === 'pt-projects' && <ProjectsTab />}
-        {activeTab === 'pt-recognition' && <RecognitionTab />}
-        {activeTab === 'pt-awards' && <AwardsTab />}
+        <div role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+          {activeTab === 'pt-projects' && <ProjectsTab />}
+          {activeTab === 'pt-recognition' && <RecognitionTab />}
+          {activeTab === 'pt-awards' && <AwardsTab />}
+        </div>
       </div>
     </div>
   )

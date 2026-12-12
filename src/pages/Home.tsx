@@ -9,7 +9,11 @@ const PILLS = ['Spring Boot', 'React', 'AWS', 'AI / LLMs', 'BITS Pilani']
 
 export default function Home({ onNavigate, isActive }: HomeProps) {
   return (
-    <div id="page-home" className={`page${isActive ? ' active' : ''}`}>
+    <div
+      id="page-home"
+      className={`page${isActive ? ' active' : ''}`}
+      aria-hidden={!isActive}
+    >
       <div className="hero-wrap">
         <div className="hero-eyebrow">Software Engineer</div>
         <h1 className="hero-name">
@@ -32,14 +36,18 @@ export default function Home({ onNavigate, isActive }: HomeProps) {
           ))}
         </div>
         <div className="hero-cta">
-          <button className="btn-primary" onClick={() => onNavigate('experience')}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => onNavigate('experience')}
+          >
             View Experience
           </button>
           <a
             className="btn-ghost"
             href="https://drive.google.com/file/d/15_J2rMKxH5CeHR50l2srdRckzUVoJ4c2/view?usp=sharing"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             Resume ↗
           </a>

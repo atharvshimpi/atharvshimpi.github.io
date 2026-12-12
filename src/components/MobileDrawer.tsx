@@ -1,24 +1,43 @@
+import { useEffect } from 'react'
+import { NAV_ITEMS } from '../data/navigation'
 import type { PageId } from '../types'
 
 interface MobileDrawerProps {
   isOpen: boolean
+  currentPage: PageId
   onNavigate: (page: PageId) => void
+  onClose: () => void
 }
 
-const DRAWER_ITEMS: { id: PageId; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
-]
+export default function MobileDrawer({
+  isOpen,
+  currentPage,
+  onNavigate,
+  onClose,
+}: MobileDrawerProps) {
+  useEffect(() => {
+    if (!isOpen) return
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
-export default function MobileDrawer({ isOpen, onNavigate }: MobileDrawerProps) {
   return (
-    <div className={`mobile-drawer${isOpen ? ' open' : ''}`} id="mobile-drawer">
-      {DRAWER_ITEMS.map((item) => (
-        <button key={item.id} onClick={() => onNavigate(item.id)}>
+    <div
+      className={`mobile-drawer${isOpen ? ' open' : ''}`}
+      id="mobile-drawer"
+      aria-hidden={!isOpen}
+    >
+      {NAV_ITEMS.map((item) => (
+        <button
+          type="button"
+          key={item.id}
+          className={currentPage === item.id ? 'active' : ''}
+          aria-current={currentPage === item.id ? 'page' : undefined}
+          onClick={() => onNavigate(item.id)}
+        >
           {item.label}
         </button>
       ))}
