@@ -565,6 +565,7 @@ nav {
 }
 .slicer-canvas {
   position:absolute; inset:0;
+  cursor:crosshair;
 }
 .slicer-hud {
   position:absolute; top:0; left:0; right:0;

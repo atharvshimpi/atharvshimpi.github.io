@@ -102,54 +102,56 @@ export function drawLaserTrail(
   points: TrailPoint[],
   opts: DrawTrailOptions
 ): void {
-  if (points.length < 2) return
+  if (points.length === 0) return
 
   const head = points[points.length - 1]
   const headLife = 1 - head.age / opts.lifetimeMs
   if (headLife <= 0) return
 
-  const segments = 6
-  for (let pass = 0; pass < segments; pass++) {
-    const startIdx = Math.floor((pass / segments) * points.length)
-    if (startIdx >= points.length - 1) continue
+  if (points.length >= 2) {
+    const segments = 6
+    for (let pass = 0; pass < segments; pass++) {
+      const startIdx = Math.floor((pass / segments) * points.length)
+      if (startIdx >= points.length - 1) continue
 
-    const passFrac = (pass + 1) / segments
-    const slice = points.slice(startIdx)
-    if (slice.length < 2) continue
+      const passFrac = (pass + 1) / segments
+      const slice = points.slice(startIdx)
+      if (slice.length < 2) continue
 
-    ctx.strokeStyle = `rgba(${LASER_COLOR}, ${headLife * passFrac * opts.maxAlpha})`
-    ctx.lineWidth = 1.5 + passFrac * opts.widthScale
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.shadowColor = `rgba(${LASER_COLOR}, ${headLife * opts.shadowAlpha})`
-    ctx.shadowBlur = opts.shadowBlur * passFrac
+      ctx.strokeStyle = `rgba(${LASER_COLOR}, ${headLife * passFrac * opts.maxAlpha})`
+      ctx.lineWidth = 1.5 + passFrac * opts.widthScale
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.shadowColor = `rgba(${LASER_COLOR}, ${headLife * opts.shadowAlpha})`
+      ctx.shadowBlur = opts.shadowBlur * passFrac
 
-    ctx.beginPath()
-    ctx.moveTo(slice[0].x, slice[0].y)
+      ctx.beginPath()
+      ctx.moveTo(slice[0].x, slice[0].y)
 
-    for (let i = 1; i < slice.length; i++) {
-      const prev = slice[i - 1]
-      const curr = slice[i]
-      const dx = curr.x - prev.x
-      const dy = curr.y - prev.y
+      for (let i = 1; i < slice.length; i++) {
+        const prev = slice[i - 1]
+        const curr = slice[i]
+        const dx = curr.x - prev.x
+        const dy = curr.y - prev.y
 
-      if (Math.sqrt(dx * dx + dy * dy) > opts.maxGap) {
-        ctx.stroke()
-        ctx.beginPath()
-        ctx.moveTo(curr.x, curr.y)
-        continue
+        if (Math.sqrt(dx * dx + dy * dy) > opts.maxGap) {
+          ctx.stroke()
+          ctx.beginPath()
+          ctx.moveTo(curr.x, curr.y)
+          continue
+        }
+
+        if (i < slice.length - 1) {
+          const next = slice[i + 1]
+          const mx = (curr.x + next.x) / 2
+          const my = (curr.y + next.y) / 2
+          ctx.quadraticCurveTo(curr.x, curr.y, mx, my)
+        } else {
+          ctx.lineTo(curr.x, curr.y)
+        }
       }
-
-      if (i < slice.length - 1) {
-        const next = slice[i + 1]
-        const mx = (curr.x + next.x) / 2
-        const my = (curr.y + next.y) / 2
-        ctx.quadraticCurveTo(curr.x, curr.y, mx, my)
-      } else {
-        ctx.lineTo(curr.x, curr.y)
-      }
+      ctx.stroke()
     }
-    ctx.stroke()
   }
 
   ctx.beginPath()
